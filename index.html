@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Treasure Hunt Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .setup-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .game-section {
+            display: none;
+        }
+
+        .game-section.active {
+            display: block;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .map-container {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .map {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .map-cell {
+            width: 50px;
+            height: 50px;
+            border: 3px solid #667eea;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            background: white;
+            transition: all 0.3s;
+        }
+
+        .map-cell.player {
+            background: #4CAF50;
+            color: white;
+            border-color: #45a049;
+        }
+
+        .map-cell.treasure {
+            background: #FFD700;
+            color: #333;
+            border-color: #FFA500;
+        }
+
+        .map-cell.player.treasure {
+            background: linear-gradient(135deg, #4CAF50 0%, #FFD700 100%);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .controls button {
+            flex: 1;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 2px solid #bee5eb;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .history {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .history h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .history-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .history-item.won {
+            border-left-color: #4CAF50;
+        }
+
+        .history-item.lost {
+            border-left-color: #f44336;
+        }
+
+        .history-item.out-of-bounds {
+            border-left-color: #ff9800;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .map-cell {
+                width: 40px;
+                height: 40px;
+                font-size: 1.2em;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏴‍☠️ Treasure Hunt</h1>
+        <p class="subtitle">Find the hidden treasure!</p>
+
+        <!-- Setup Section -->
+        <div class="setup-section" id="setupSection">
+            <div class="form-group">
+                <label for="mapSize">Map Size (2-100):</label>
+                <input type="number" id="mapSize" min="2" max="100" value="10" placeholder="Enter map size">
+            </div>
+
+            <div class="form-group">
+                <label for="movesAllowed">Allowed Moves (1-100):</label>
+                <input type="number" id="movesAllowed" min="1" max="100" value="15" placeholder="Enter allowed moves">
+            </div>
+
+            <div class="form-group">
+                <label for="startPosition">Starting Position (0 to Map Size - 1):</label>
+                <input type="number" id="startPosition" min="0" value="0" placeholder="Enter starting position">
+            </div>
+
+            <button onclick="startGame()">Start Game</button>
+        </div>
+
+        <!-- Game Section -->
+        <div class="game-section" id="gameSection">
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-label">Moves Left</div>
+                    <div class="stat-value" id="movesLeft">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Your Position</div>
+                    <div class="stat-value" id="playerPosition">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Map Size</div>
+                    <div class="stat-value" id="mapSizeDisplay">0</div>
+                </div>
+            </div>
+
+            <div class="map-container">
+                <div class="map" id="map"></div>
+                
+                <div class="controls">
+                    <button onclick="makeMove('left')" id="leftBtn">⬅️ Move Left</button>
+                    <button onclick="makeMove('right')" id="rightBtn">Move Right ➡️</button>
+                </div>
+
+                <div id="message"></div>
+            </div>
+
+            <div class="history">
+                <h3>Move History</h3>
+                <div id="historyList"></div>
+            </div>
+
+            <button onclick="resetGame()" style="margin-top: 20px;">🔄 New Game</button>
+        </div>
+    </div>
+
+    <script>
+        let gameState = {
+            mapSize: 0,
+            movesLeft: 0,
+            playerPosition: 0,
+            treasurePosition: 0,
+            history: [],
+            gameOver: false
+        };
+
+        function startGame() {
+            const mapSize = parseInt(document.getElementById('mapSize').value);
+            const movesAllowed = parseInt(document.getElementById('movesAllowed').value);
+            const startPosition = parseInt(document.getElementById('startPosition').value);
+
+            // Validation
+            if (isNaN(mapSize) || mapSize < 2 || mapSize > 100) {
+                alert('Please enter a valid map size (2-100)');
+                return;
+            }
+
+            if (isNaN(movesAllowed) || movesAllowed < 1 || movesAllowed > 100) {
+                alert('Please enter a valid number of moves (1-100)');
+                return;
+            }
+
+            if (isNaN(startPosition) || startPosition < 0 || startPosition >= mapSize) {
+                alert(`Please enter a valid starting position (0 to ${mapSize - 1})`);
+                return;
+            }
+
+            // Initialize game state
+            gameState.mapSize = mapSize;
+            gameState.movesLeft = movesAllowed;
+            gameState.playerPosition = startPosition;
+            gameState.history = [];
+            gameState.gameOver = false;
+
+            // Generate treasure position (different from player)
+            do {
+                gameState.treasurePosition = Math.floor(Math.random() * mapSize);
+            } while (gameState.treasurePosition === gameState.playerPosition);
+
+            // Update UI
+            document.getElementById('setupSection').classList.add('hidden');
+            document.getElementById('gameSection').classList.add('active');
+
+            updateDisplay();
+            renderMap();
+            showMessage('Game started! Find the treasure! 🏴‍☠️', 'info');
+        }
+
+        function makeMove(direction) {
+            if (gameState.gameOver) {
+                return;
+            }
+
+            if (direction !== 'left' && direction !== 'right') {
+                showMessage(`Invalid move: "${direction}". Use "left" or "right".`, 'error');
+                return;
+            }
+
+            const previousPosition = gameState.playerPosition;
+
+            if (direction === 'left') {
+                gameState.playerPosition--;
+            } else if (direction === 'right') {
+                gameState.playerPosition++;
+            }
+
+            // Check out of bounds
+            if (gameState.playerPosition < 0 || gameState.playerPosition >= gameState.mapSize) {
+                gameState.movesLeft--;
+                gameState.history.push({
+                    move: direction,
+                    from: previousPosition,
+                    to: gameState.playerPosition,
+                    result: 'out of bounds'
+                });
+                
+                showMessage(`You moved ${direction} and went out of bounds! You lose!`, 'error');
+                gameState.gameOver = true;
+                updateDisplay();
+                renderMap();
+                addHistoryItem(direction, previousPosition, gameState.playerPosition, 'out of bounds');
+                disableControls();
+                return;
+            }
+
+            gameState.movesLeft--;
+            gameState.history.push({
+                move: direction,
+                from: previousPosition,
+                to: gameState.playerPosition,
+                result: 'valid'
+            });
+
+            // Check win condition
+            if (gameState.playerPosition === gameState.treasurePosition) {
+                showMessage('🎉 You found the treasure! You win! 🎉', 'success');
+                gameState.gameOver = true;
+                updateDisplay();
+                renderMap();
+                addHistoryItem(direction, previousPosition, gameState.playerPosition, 'won');
+                disableControls();
+                return;
+            }
+
+            // Check lose condition
+            if (gameState.movesLeft === 0) {
+                showMessage(`Game Over! No moves left. The treasure was at position ${gameState.treasurePosition}`, 'error');
+                gameState.gameOver = true;
+                updateDisplay();
+                renderMap();
+                addHistoryItem(direction, previousPosition, gameState.playerPosition, 'lost');
+                disableControls();
+                return;
+            }
+
+            updateDisplay();
+            renderMap();
+            addHistoryItem(direction, previousPosition, gameState.playerPosition, 'valid');
+        }
+
+        function updateDisplay() {
+            document.getElementById('movesLeft').textContent = gameState.movesLeft;
+            document.getElementById('playerPosition').textContent = gameState.playerPosition;
+            document.getElementById('mapSizeDisplay').textContent = gameState.mapSize;
+        }
+
+        function renderMap() {
+            const mapElement = document.getElementById('map');
+            mapElement.innerHTML = '';
+
+            for (let i = 0; i < gameState.mapSize; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'map-cell';
+                cell.textContent = i;
+
+                if (i === gameState.playerPosition) {
+                    cell.classList.add('player');
+                    cell.textContent = '😊';
+                }
+
+                if (i === gameState.treasurePosition && gameState.gameOver) {
+                    cell.classList.add('treasure');
+                    cell.textContent = '💎';
+                }
+
+                if (i === gameState.playerPosition && i === gameState.treasurePosition && gameState.gameOver) {
+                    cell.classList.add('player', 'treasure');
+                    cell.textContent = '🏆';
+                }
+
+                mapElement.appendChild(cell);
+            }
+        }
+
+        function addHistoryItem(move, from, to, result) {
+            const historyList = document.getElementById('historyList');
+            const item = document.createElement('div');
+            item.className = `history-item ${result}`;
+            
+            let resultText = '';
+            if (result === 'won') {
+                resultText = ' - YOU WON! 🎉';
+            } else if (result === 'lost') {
+                resultText = ' - Game Over';
+            } else if (result === 'out of bounds') {
+                resultText = ' - Out of bounds!';
+            } else {
+                resultText = ' - Valid move';
+            }
+
+            item.textContent = `Move ${gameState.history.length}: ${move} (from ${from} to ${to})${resultText}`;
+            historyList.insertBefore(item, historyList.firstChild);
+        }
+
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = text;
+        }
+
+        function disableControls() {
+            document.getElementById('leftBtn').disabled = true;
+            document.getElementById('rightBtn').disabled = true;
+        }
+
+        function resetGame() {
+            gameState = {
+                mapSize: 0,
+                movesLeft: 0,
+                playerPosition: 0,
+                treasurePosition: 0,
+                history: [],
+                gameOver: false
+            };
+
+            document.getElementById('setupSection').classList.remove('hidden');
+            document.getElementById('gameSection').classList.remove('active');
+            document.getElementById('message').textContent = '';
+            document.getElementById('historyList').innerHTML = '';
+            document.getElementById('leftBtn').disabled = false;
+            document.getElementById('rightBtn').disabled = false;
+        }
+
+        // Update start position input max value when map size changes
+        document.getElementById('mapSize').addEventListener('change', function() {
+            const mapSize = parseInt(this.value);
+            const startPosInput = document.getElementById('startPosition');
+            startPosInput.max = mapSize - 1;
+            if (parseInt(startPosInput.value) >= mapSize) {
+                startPosInput.value = 0;
+            }
+        });
+    </script>
+</body>
+</html>
